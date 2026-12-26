@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Send, X } from 'lucide-react';
 import { NAV_LINKS, SITE } from '../config/site.js';
@@ -8,6 +8,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('#home');
+  const menuRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -41,6 +42,26 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
+  const handleNavigate = useCallback((event, href) => {
+    const target = document.querySelector(href);
+    if (!target) return;
+
+    event.preventDefault();
+
+    // Unlock scroll immediately before closing the mobile menu
+    document.body.style.overflow = '';
+    setMenuOpen(false);
+
+    if (window.history?.pushState) window.history.pushState(null, '', href);
+    setActive(href);
+
+    // Wait for the mobile menu collapse animation to finish, then scroll
+    const delay = menuRef.current ? 260 : 0;
+    window.setTimeout(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, delay);
+  }, []);
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
@@ -50,7 +71,12 @@ export default function Navbar() {
       }`}
     >
       <div className="section-container flex h-[72px] items-center justify-between gap-4 lg:h-20">
-        <a href="#home" className="shrink-0" aria-label="GROW UP — Home" onClick={() => setMenuOpen(false)}>
+        <a
+          href="#home"
+          className="shrink-0"
+          aria-label="GROW UP — Home"
+          onClick={(event) => handleNavigate(event, '#home')}
+        >
           <Logo />
         </a>
 
@@ -59,6 +85,7 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
+              onClick={(event) => handleNavigate(event, link.href)}
               className={`relative rounded-lg px-3.5 py-2 text-[13px] font-semibold transition-colors ${
                 active === link.href
                   ? 'text-gold-300'
@@ -103,10 +130,11 @@ export default function Navbar() {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            ref={menuRef}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
             className="overflow-hidden border-t border-white/10 bg-navy-950/98 backdrop-blur-xl lg:hidden"
           >
             <nav className="section-container flex flex-col py-4" aria-label="Mobile navigation">
@@ -117,7 +145,7 @@ export default function Navbar() {
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.04 }}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(event) => handleNavigate(event, link.href)}
                   className={`rounded-lg px-3 py-3 text-sm font-semibold transition ${
                     active === link.href ? 'text-gold-300' : 'text-slate-200'
                   }`}
