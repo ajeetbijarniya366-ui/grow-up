@@ -70,6 +70,9 @@ function AppShell() {
   const [admin, setAdmin] = useState(isAdminRoute);
   const [member, setMember] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(!isAdminRoute());
+  const [startFresh] = useState(
+    () => new URLSearchParams(window.location.search).has('start')
+  );
 
   useEffect(() => {
     const onRouteChange = () => {
@@ -87,21 +90,30 @@ function AppShell() {
   useEffect(() => {
     if (admin) return undefined;
     let active = true;
-    fetch('/api/auth/me', { cache: 'no-store' })
-      .then((response) => response.json())
-      .then((data) => {
-        if (active) setMember(data.authenticated ? data.user : null);
-      })
-      .catch(() => {
+
+    const init = async () => {
+      if (startFresh) {
+        await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+        const url = new URL(window.location.href);
+        url.searchParams.delete('start');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+      try {
+        const response = await fetch('/api/auth/me', { cache: 'no-store' });
+        const data = await response.json();
+        if (active) setMember(!startFresh && data.authenticated ? data.user : null);
+      } catch {
         if (active) setMember(null);
-      })
-      .finally(() => {
+      } finally {
         if (active) setCheckingAuth(false);
-      });
+      }
+    };
+
+    init();
     return () => {
       active = false;
     };
-  }, [admin]);
+  }, [admin, startFresh]);
 
   const handleLogout = useCallback(async () => {
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
@@ -119,7 +131,7 @@ function AppShell() {
     );
   }
 
-  if (!member) return <MemberGate onAuthenticated={setMember} />;
+  if (!member) return <MemberGate onAuthenticated={setMember} initialMode={startFresh ? 'signup' : 'login'} />;
 
   return <LandingPage member={member} onLogout={handleLogout} />;
 }

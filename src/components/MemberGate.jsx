@@ -16,8 +16,8 @@ import Logo from './Logo.jsx';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export default function MemberGate({ onAuthenticated }) {
-  const [mode, setMode] = useState('login'); // login | signup
+export default function MemberGate({ onAuthenticated, initialMode = 'login' }) {
+  const [mode, setMode] = useState(initialMode); // login | signup
   const [values, setValues] = useState({ name: '', email: '', password: '', confirm: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
