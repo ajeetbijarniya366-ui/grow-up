@@ -7,7 +7,7 @@ import {
   Send,
   ShieldCheck,
 } from 'lucide-react';
-import { SITE } from '../config/site.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Button from './ui/Button.jsx';
 import Reveal from './ui/Reveal.jsx';
 import SectionHeading from './ui/SectionHeading.jsx';
@@ -40,6 +40,7 @@ function validate(values) {
 }
 
 export default function Contact() {
+  const { content } = useContent();
   const [values, setValues] = useState(INITIAL);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -57,7 +58,7 @@ export default function Contact() {
     if (Object.keys(nextErrors).length === 0) setSubmitted(true);
   };
 
-  const mailtoHref = `mailto:${SITE.email}?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${content.email}?subject=${encodeURIComponent(
     `GROW UP enquiry from ${values.name.trim()}`
   )}&body=${encodeURIComponent(
     `Name: ${values.name.trim()}\nEmail: ${values.email.trim()}\n\n${values.message.trim()}`
@@ -86,7 +87,7 @@ export default function Contact() {
 
               <div className="mt-7 space-y-4">
                 <a
-                  href={`mailto:${SITE.email}`}
+                  href={`mailto:${content.email}`}
                   className="group flex items-start gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition hover:border-gold-400/40 hover:bg-gold-400/[0.05]"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold-400/12 text-gold-300">
@@ -97,13 +98,13 @@ export default function Contact() {
                       Email Address
                     </p>
                     <p className="mt-1 truncate text-sm font-semibold text-white group-hover:text-gold-300">
-                      {SITE.email}
+                      {content.email}
                     </p>
                   </div>
                 </a>
 
                 <a
-                  href={SITE.telegramUrl}
+                  href={content.telegramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-start gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition hover:border-mint-400/40 hover:bg-mint-400/[0.05]"

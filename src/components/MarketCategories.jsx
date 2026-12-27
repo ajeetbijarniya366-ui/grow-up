@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Check } from 'lucide-react';
-import { MARKET_CATEGORIES } from '../data/content.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Icon from './ui/Icon.jsx';
 import { Stagger, StaggerItem } from './ui/Reveal.jsx';
 import SectionHeading from './ui/SectionHeading.jsx';
@@ -24,6 +24,8 @@ const ACCENTS = {
 };
 
 export default function MarketCategories() {
+  const { content } = useContent();
+
   return (
     <section id="categories" className="relative py-20 sm:py-24 lg:py-28">
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-96 w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-500/[0.035] blur-[120px]" />
@@ -36,8 +38,8 @@ export default function MarketCategories() {
         />
 
         <Stagger className="mt-12 grid gap-6 md:grid-cols-3" stagger={0.12}>
-          {MARKET_CATEGORIES.map((item) => {
-            const accent = ACCENTS[item.accent];
+          {content.categories.map((item) => {
+            const accent = ACCENTS[item.accent] || ACCENTS.gold;
             return (
               <StaggerItem key={item.id} className="h-full">
                 <motion.article

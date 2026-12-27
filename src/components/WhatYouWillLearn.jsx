@@ -1,10 +1,12 @@
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { LEARNING_OUTCOMES } from '../data/content.js';
+import { useContent } from '../context/ContentContext.jsx';
 import { Stagger, StaggerItem } from './ui/Reveal.jsx';
 import SectionHeading from './ui/SectionHeading.jsx';
 
 export default function WhatYouWillLearn() {
+  const { content } = useContent();
+
   return (
     <section
       id="outcomes"
@@ -21,8 +23,8 @@ export default function WhatYouWillLearn() {
         />
 
         <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.06}>
-          {LEARNING_OUTCOMES.map((item) => (
-            <StaggerItem key={item} className="h-full">
+          {content.outcomes.map((item, index) => (
+            <StaggerItem key={`${item}-${index}`} className="h-full">
               <motion.div
                 whileHover={{ y: -5 }}
                 transition={{ duration: 0.25 }}

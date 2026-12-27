@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
-import { LEARNING_MODULES, LIVE_SESSIONS } from '../data/content.js';
-import { SITE } from '../config/site.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Button from './ui/Button.jsx';
 import Icon from './ui/Icon.jsx';
 import Modal from './ui/Modal.jsx';
@@ -10,6 +9,7 @@ import { Stagger, StaggerItem } from './ui/Reveal.jsx';
 import SectionHeading from './ui/SectionHeading.jsx';
 
 export default function LearningModules() {
+  const { content } = useContent();
   const [selected, setSelected] = useState(null);
 
   return (
@@ -29,7 +29,7 @@ export default function LearningModules() {
         />
 
         <Stagger className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" stagger={0.09}>
-          {LEARNING_MODULES.map((module) => (
+          {content.modules.map((module) => (
             <StaggerItem key={module.id} className="h-full">
               <motion.article
                 whileHover={{ y: -6 }}
@@ -84,7 +84,7 @@ export default function LearningModules() {
               What you will cover
             </p>
             <ul className="mt-3 space-y-3">
-              {selected.syllabus.map((topic) => (
+              {(selected.syllabus || []).map((topic) => (
                 <li key={topic} className="flex items-start gap-3 text-sm text-slate-200">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint-400" />
                   {topic}
@@ -92,7 +92,7 @@ export default function LearningModules() {
               ))}
             </ul>
             <div className="mt-7 flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row">
-              <Button href={SITE.telegramUrl} external variant="gold" size="md" className="flex-1">
+              <Button href={content.telegramUrl} external variant="gold" size="md" className="flex-1">
                 Access via Telegram Community
               </Button>
               <Button

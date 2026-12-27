@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowDown, GraduationCap, Send, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react';
-import { SITE } from '../config/site.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Button from './ui/Button.jsx';
 import MarketChartIllustration from './MarketChartIllustration.jsx';
 
@@ -11,6 +11,8 @@ const HIGHLIGHTS = [
 ];
 
 export default function Hero() {
+  const { content } = useContent();
+
   return (
     <section
       id="home"
@@ -51,7 +53,7 @@ export default function Hero() {
             transition={{ duration: 0.65, delay: 0.16 }}
             className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
           >
-            Understand NIFTY, BANK NIFTY and the Stock Market with structured learning and market insights.
+            {content.heroSubtitle}
           </motion.p>
 
           <motion.div
@@ -61,7 +63,7 @@ export default function Hero() {
             className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
             <Button
-              href={SITE.telegramUrl}
+              href={content.telegramUrl}
               external
               variant="gold"
               size="lg"

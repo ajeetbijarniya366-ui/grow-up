@@ -1,8 +1,10 @@
 import { AlertTriangle } from 'lucide-react';
-import { SITE } from '../config/site.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Reveal from './ui/Reveal.jsx';
 
 export default function RiskDisclaimer() {
+  const { content } = useContent();
+
   return (
     <section aria-label="Important risk disclaimer" className="pb-16 sm:pb-20">
       <div className="section-container">
@@ -18,7 +20,7 @@ export default function RiskDisclaimer() {
                   Important Risk Disclaimer
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
-                  {SITE.riskDisclaimer}
+                  {content.riskDisclaimer}
                 </p>
               </div>
             </div>

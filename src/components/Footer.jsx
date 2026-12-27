@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Send } from 'lucide-react';
-import { NAV_LINKS, SITE } from '../config/site.js';
+import { NAV_LINKS } from '../config/site.js';
 import { LEGAL_DOCS } from '../data/content.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Logo from './Logo.jsx';
 import Modal from './ui/Modal.jsx';
 
@@ -12,6 +13,7 @@ const LEGAL_LINKS = [
 ];
 
 export default function Footer() {
+  const { content } = useContent();
   const [legalDoc, setLegalDoc] = useState(null);
   const doc = legalDoc ? LEGAL_DOCS[legalDoc] : null;
 
@@ -31,7 +33,7 @@ export default function Footer() {
               manage risk and grow your knowledge with confidence.
             </p>
             <a
-              href={SITE.telegramUrl}
+              href={content.telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-sheen group mt-6 inline-flex items-center gap-2 overflow-hidden rounded-xl border border-gold-400/35 bg-gold-400/10 px-4 py-2.5 text-xs font-bold text-gold-300 transition hover:-translate-y-0.5 hover:border-gold-400 hover:bg-gold-400/20"
@@ -89,10 +91,16 @@ export default function Footer() {
               Questions about learning resources or sessions?
             </p>
             <a
-              href={`mailto:${SITE.email}`}
+              href={`mailto:${content.email}`}
               className="mt-3 inline-block break-all text-sm font-semibold text-gold-300 transition hover:text-gold-200"
             >
-              {SITE.email}
+              {content.email}
+            </a>
+            <a
+              href="/admin"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-gold-300"
+            >
+              Admin Panel
             </a>
             <p className="mt-5 text-xs leading-relaxed text-slate-500">
               Educational information only. Trading and investing involve risk.

@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Send, Sparkles } from 'lucide-react';
-import { SITE } from '../config/site.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Reveal from './ui/Reveal.jsx';
 
 export default function TelegramCTA() {
+  const { content } = useContent();
+
   return (
     <section id="community" className="relative py-20 sm:py-24 lg:py-28">
       <div className="section-container">
@@ -37,16 +39,16 @@ export default function TelegramCTA() {
               </div>
 
               <h2 className="font-display text-3xl font-extrabold leading-[1.12] sm:text-4xl lg:text-5xl">
-                Start Your Market Learning Journey Today
+                {content.telegramCtaTitle}
               </h2>
               <p className="mx-auto mt-5 max-w-xl text-base font-semibold text-navy-950/80 sm:text-lg">
-                Connect with our community and explore stock market education.
+                {content.telegramCtaDescription}
               </p>
 
               <motion.a
                 whileHover={{ y: -3, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                href={SITE.telegramUrl}
+                href={content.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-sheen group mt-9 inline-flex items-center justify-center gap-3 overflow-hidden rounded-xl bg-navy-950 px-7 py-4 text-sm font-extrabold tracking-wide text-gold-300 shadow-[0_18px_40px_-14px_rgba(7,17,36,0.75)] ring-1 ring-gold-300/20 transition hover:bg-navy-900 hover:shadow-[0_22px_48px_-12px_rgba(7,17,36,0.9)]"

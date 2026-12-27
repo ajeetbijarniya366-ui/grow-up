@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion';
 import { CalendarDays, Clock3, Radio, Send, Video } from 'lucide-react';
-import { LIVE_SESSIONS } from '../data/content.js';
-import { SITE } from '../config/site.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Button from './ui/Button.jsx';
 import Reveal, { Stagger, StaggerItem } from './ui/Reveal.jsx';
 import SectionHeading from './ui/SectionHeading.jsx';
 
 export default function LiveSessions() {
+  const { content } = useContent();
+
   return (
     <section id="sessions" className="relative overflow-hidden py-20 sm:py-24 lg:py-28">
       <div className="pointer-events-none absolute -left-40 top-1/4 h-[420px] w-[420px] rounded-full bg-mint-500/[0.06] blur-[120px]" />
@@ -19,7 +20,7 @@ export default function LiveSessions() {
         />
 
         <Stagger className="mt-12 grid gap-6 lg:grid-cols-3" stagger={0.11}>
-          {LIVE_SESSIONS.map((session) => (
+          {content.sessions.map((session) => (
             <StaggerItem key={session.id} className="h-full">
               <motion.article
                 whileHover={{ y: -6 }}
@@ -50,7 +51,7 @@ export default function LiveSessions() {
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {session.topics.map((topic) => (
+                  {(session.topics || []).map((topic) => (
                     <span
                       key={topic}
                       className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-300"
@@ -80,7 +81,7 @@ export default function LiveSessions() {
             <Radio className="h-4 w-4 text-mint-400" />
             Session timings and topics are announced in the community.
           </p>
-          <Button href={SITE.telegramUrl} external variant="gold" size="lg" icon={Send} showIcon>
+          <Button href={content.telegramUrl} external variant="gold" size="lg" icon={Send} showIcon>
             Join Our Community
           </Button>
         </Reveal>

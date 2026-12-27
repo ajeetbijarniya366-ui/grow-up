@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, HelpCircle } from 'lucide-react';
-import { FAQS } from '../data/content.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Reveal from './ui/Reveal.jsx';
 import SectionHeading from './ui/SectionHeading.jsx';
 
 export default function FAQ() {
+  const { content } = useContent();
   const [openIndex, setOpenIndex] = useState(0);
 
   const toggle = (index) => setOpenIndex((current) => (current === index ? null : index));
@@ -25,10 +26,10 @@ export default function FAQ() {
         />
 
         <div className="mx-auto mt-12 max-w-3xl space-y-3">
-          {FAQS.map((item, index) => {
+          {content.faqs.map((item, index) => {
             const isOpen = openIndex === index;
             return (
-              <Reveal key={item.question} delay={index * 0.04}>
+              <Reveal key={`${item.question}-${index}`} delay={index * 0.04}>
                 <div
                   className={`surface-card overflow-hidden rounded-xl transition-colors ${
                     isOpen ? 'border-gold-400/35' : ''

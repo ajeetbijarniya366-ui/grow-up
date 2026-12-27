@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Send } from 'lucide-react';
-import { SITE } from './config/site.js';
+import { ContentProvider, useContent } from './context/ContentContext.jsx';
+import AdminPanel from './admin/AdminPanel.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import Navbar from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
@@ -17,7 +19,14 @@ import Contact from './components/Contact.jsx';
 import RiskDisclaimer from './components/RiskDisclaimer.jsx';
 import Footer from './components/Footer.jsx';
 
-export default function App() {
+function isAdminRoute() {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path === '/admin' || window.location.hash === '#admin';
+}
+
+function LandingPage() {
+  const { content } = useContent();
+
   return (
     <div className="min-h-screen bg-navy-950 text-white">
       <ScrollProgress />
@@ -43,7 +52,7 @@ export default function App() {
 
       {/* Mobile quick-action CTA */}
       <a
-        href={SITE.telegramUrl}
+        href={content.telegramUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Join GROW UP Telegram community"
@@ -53,5 +62,26 @@ export default function App() {
         <span className="relative z-10">Join Telegram</span>
       </a>
     </div>
+  );
+}
+
+export default function App() {
+  const [admin, setAdmin] = useState(isAdminRoute);
+
+  useEffect(() => {
+    const onRouteChange = () => {
+      setAdmin(isAdminRoute());
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('popstate', onRouteChange);
+    window.addEventListener('hashchange', onRouteChange);
+    return () => {
+      window.removeEventListener('popstate', onRouteChange);
+      window.removeEventListener('hashchange', onRouteChange);
+    };
+  }, []);
+
+  return (
+    <ContentProvider>{admin ? <AdminPanel /> : <LandingPage />}</ContentProvider>
   );
 }

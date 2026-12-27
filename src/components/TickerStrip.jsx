@@ -1,7 +1,8 @@
-import { TICKER_ITEMS } from '../data/content.js';
+import { useContent } from '../context/ContentContext.jsx';
 
 export default function TickerStrip() {
-  const items = [...TICKER_ITEMS, ...TICKER_ITEMS];
+  const { content } = useContent();
+  const items = [...(content.ticker || []), ...(content.ticker || [])];
 
   return (
     <div className="relative overflow-hidden border-y border-white/[0.08] bg-navy-900/70 py-3.5" aria-label="Educational learning topics">

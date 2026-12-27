@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Send, X } from 'lucide-react';
-import { NAV_LINKS, SITE } from '../config/site.js';
+import { Menu, Send, Sparkles, X } from 'lucide-react';
+import { NAV_LINKS } from '../config/site.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Logo from './Logo.jsx';
 
 export default function Navbar() {
+  const { content } = useContent();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('#home');
@@ -34,6 +36,10 @@ export default function Navbar() {
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.style.scrollPaddingTop = content.announcement?.enabled ? '7.5rem' : '5.5rem';
+  }, [content.announcement?.enabled]);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
@@ -70,6 +76,15 @@ export default function Navbar() {
           : 'border-b border-transparent bg-transparent'
       }`}
     >
+      {content.announcement?.enabled && content.announcement?.text && (
+        <div className="border-b border-gold-400/15 bg-gold-400/[0.08] px-4 py-2 text-center text-[11px] font-semibold text-gold-200 sm:text-xs">
+          <span className="inline-flex items-center justify-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold-400" />
+            {content.announcement.text}
+          </span>
+        </div>
+      )}
+
       <div className="section-container flex h-[72px] items-center justify-between gap-4 lg:h-20">
         <a
           href="#home"
@@ -106,7 +121,7 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <a
-            href={SITE.telegramUrl}
+            href={content.telegramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-sheen gold-pulse group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300 px-5 py-2.5 text-[13px] font-extrabold text-navy-950 ring-1 ring-inset ring-white/30 transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98]"
@@ -154,7 +169,7 @@ export default function Navbar() {
                 </motion.a>
               ))}
               <a
-                href={SITE.telegramUrl}
+                href={content.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMenuOpen(false)}

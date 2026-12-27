@@ -16,7 +16,7 @@
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#071124" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href="https://growup.example.com/" />
+    <link rel="canonical" href="https://grow-up-five-dun.vercel.app/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -26,7 +26,7 @@
       property="og:description"
       content="Structured stock market education covering NIFTY, BANK NIFTY, technical analysis, risk management and market insights."
     />
-    <meta property="og:url" content="https://growup.example.com/" />
+    <meta property="og:url" content="https://grow-up-five-dun.vercel.app/" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -51,8 +51,14 @@
         "@type": "EducationalOrganization",
         "name": "GROW UP",
         "description": "Stock market education platform focused on market concepts, analysis and trading fundamentals.",
-        "url": "https://growup.example.com/",
+        "url": "https://grow-up-five-dun.vercel.app/",
         "sameAs": []
+      }
+    </script>
+    <script>
+      if (window.location.pathname.replace(/\/+$/, '') === '/admin' || window.location.hash === '#admin') {
+        document.querySelector('meta[name="robots"]').setAttribute('content', 'noindex, nofollow');
+        document.title = 'GROW UP — Admin Panel';
       }
     </script>
   </head>
