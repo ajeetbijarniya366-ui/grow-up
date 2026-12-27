@@ -5,8 +5,8 @@ export default function Logo({ compact = false }) {
         <svg viewBox="0 0 40 40" className="h-7 w-7" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="grow-up-gold" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stopColor="#E5A316" />
-              <stop offset="1" stopColor="#FFE293" />
+              <stop offset="0" stopColor="#DB9514" />
+              <stop offset="1" stopColor="#FFE7AB" />
             </linearGradient>
           </defs>
           <rect x="7" y="23" width="5" height="10" rx="1.4" fill="url(#grow-up-gold)" opacity=".6" />
@@ -14,7 +14,7 @@ export default function Logo({ compact = false }) {
           <rect x="25" y="11" width="5" height="22" rx="1.4" fill="url(#grow-up-gold)" />
           <path
             d="M7 19 L16 13 L25 7 M25 7 H19 M25 7 V13"
-            stroke="#34D399"
+            stroke="#2DD4BF"
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"

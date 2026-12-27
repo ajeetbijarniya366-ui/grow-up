@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Send } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Loader2, Send } from 'lucide-react';
 import { ContentProvider, useContent } from './context/ContentContext.jsx';
 import AdminPanel from './admin/AdminPanel.jsx';
+import MemberGate from './components/MemberGate.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import Navbar from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
@@ -24,7 +25,7 @@ function isAdminRoute() {
   return path === '/admin' || window.location.hash === '#admin';
 }
 
-function LandingPage() {
+function LandingPage({ member, onLogout }) {
   const { content } = useContent();
 
   return (
@@ -48,7 +49,7 @@ function LandingPage() {
         <RiskDisclaimer />
       </main>
 
-      <Footer />
+      <Footer member={member} onLogout={onLogout} />
 
       {/* Mobile quick-action CTA */}
       <a
@@ -65,8 +66,10 @@ function LandingPage() {
   );
 }
 
-export default function App() {
+function AppShell() {
   const [admin, setAdmin] = useState(isAdminRoute);
+  const [member, setMember] = useState(null);
+  const [checkingAuth, setCheckingAuth] = useState(!isAdminRoute());
 
   useEffect(() => {
     const onRouteChange = () => {
@@ -81,7 +84,50 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (admin) return undefined;
+    let active = true;
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((data) => {
+        if (active) setMember(data.authenticated ? data.user : null);
+      })
+      .catch(() => {
+        if (active) setMember(null);
+      })
+      .finally(() => {
+        if (active) setCheckingAuth(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [admin]);
+
+  const handleLogout = useCallback(async () => {
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    setMember(null);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  if (admin) return <AdminPanel />;
+
+  if (checkingAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-navy-950">
+        <Loader2 className="h-7 w-7 animate-spin text-gold-400" />
+      </div>
+    );
+  }
+
+  if (!member) return <MemberGate onAuthenticated={setMember} />;
+
+  return <LandingPage member={member} onLogout={handleLogout} />;
+}
+
+export default function App() {
   return (
-    <ContentProvider>{admin ? <AdminPanel /> : <LandingPage />}</ContentProvider>
+    <ContentProvider>
+      <AppShell />
+    </ContentProvider>
   );
 }

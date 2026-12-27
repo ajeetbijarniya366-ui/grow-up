@@ -25,11 +25,11 @@ export default function TelegramCTA() {
             >
               <path
                 d="M0 145 C50 138 75 112 120 118 S185 90 225 72 S300 80 340 40 S380 26 400 15"
-                stroke="#071124"
+                stroke="#12102B"
                 strokeWidth="5"
                 strokeLinecap="round"
               />
-              <path d="M345 15 H400 V70" stroke="#071124" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M345 15 H400 V70" stroke="#12102B" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
 
             <div className="relative mx-auto max-w-3xl text-center">

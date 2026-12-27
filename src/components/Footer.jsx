@@ -12,7 +12,7 @@ const LEGAL_LINKS = [
   { key: 'risk', label: 'Risk Disclosure' },
 ];
 
-export default function Footer() {
+export default function Footer({ member, onLogout }) {
   const { content } = useContent();
   const [legalDoc, setLegalDoc] = useState(null);
   const doc = legalDoc ? LEGAL_DOCS[legalDoc] : null;
@@ -110,7 +110,26 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-7 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} GROW UP. All rights reserved.</p>
-          <p>Built for learners · Education, not investment advice.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            {member && (
+              <>
+                <span className="text-slate-400">
+                  Signed in as <span className="font-semibold text-gold-300">{member.name}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="font-semibold text-slate-400 transition hover:text-gold-300"
+                >
+                  Log out
+                </button>
+              </>
+            )}
+            <a href="/admin" className="font-semibold text-slate-500 transition hover:text-gold-300">
+              Admin Panel
+            </a>
+            <span>Built for learners · Education, not investment advice.</span>
+          </div>
         </div>
       </div>
 

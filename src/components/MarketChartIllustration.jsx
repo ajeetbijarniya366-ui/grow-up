@@ -101,14 +101,14 @@ export default function MarketChartIllustration() {
           <svg viewBox="0 0 640 300" className="h-auto w-full" role="img" aria-label="Illustrative upward stock market chart with moving average line and candlestick detail">
             <defs>
               <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F5B921" stopOpacity="0.42" />
-                <stop offset="60%" stopColor="#F5B921" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#F5B921" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F7B733" stopOpacity="0.42" />
+                <stop offset="60%" stopColor="#F7B733" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#F7B733" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="lineStroke" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#E5A316" />
-                <stop offset="55%" stopColor="#FFD166" />
-                <stop offset="100%" stopColor="#FFE8A3" />
+                <stop offset="0%" stopColor="#DB9514" />
+                <stop offset="55%" stopColor="#FFD470" />
+                <stop offset="100%" stopColor="#FFF0C2" />
               </linearGradient>
               <filter id="goldBlur" x="-20%" y="-20%" width="140%" height="140%">
                 <feGaussianBlur stdDeviation="5" result="blur" />
@@ -145,7 +145,7 @@ export default function MarketChartIllustration() {
             <motion.path
               d="M0 285 C50 280 80 265 120 255 S200 235 245 220 S330 205 380 180 S470 160 520 135 S600 110 640 95"
               fill="none"
-              stroke="#34D399"
+              stroke="#2DD4BF"
               strokeOpacity="0.75"
               strokeWidth="2"
               strokeDasharray="6 6"
@@ -168,8 +168,8 @@ export default function MarketChartIllustration() {
             />
 
             {/* End marker */}
-            <circle cx="640" cy="38" r="12" fill="#F5B921" fillOpacity="0.18" />
-            <circle cx="640" cy="38" r="5" fill="#FFE293" />
+            <circle cx="640" cy="38" r="12" fill="#F7B733" fillOpacity="0.18" />
+            <circle cx="640" cy="38" r="5" fill="#FFE7AB" />
           </svg>
 
           {/* Highlight pill */}
@@ -206,7 +206,7 @@ export default function MarketChartIllustration() {
                   y1={c.y - 8}
                   x2={c.x + 4}
                   y2={c.y + c.h + 8}
-                  stroke={c.up ? '#34D399' : '#F5B921'}
+                  stroke={c.up ? '#2DD4BF' : '#F7B733'}
                   strokeWidth="1.4"
                   strokeOpacity="0.75"
                 />
@@ -216,7 +216,7 @@ export default function MarketChartIllustration() {
                   width="8"
                   height={c.h}
                   rx="1.5"
-                  fill={c.up ? '#10B981' : '#F5B921'}
+                  fill={c.up ? '#14B8A6' : '#F7B733'}
                   fillOpacity={c.up ? '0.85' : '0.7'}
                 />
               </motion.g>

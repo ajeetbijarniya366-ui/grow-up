@@ -26,6 +26,15 @@ npm run preview
 2. Update `index.html` meta tags and JSON-LD `sameAs` with your real social/community links.
 3. The contact form validates input client-side and opens a prefilled email via `mailto:` on success. Connect a form backend (e.g. Formspree) if you want submissions stored on a server.
 
+## Member Login / Sign Up
+
+Visitors must sign up or log in once before viewing the website (`src/components/MemberGate.jsx`).
+- `POST /api/auth/register` — creates an account (scrypt-hashed password) and sets a signed HttpOnly session cookie.
+- `POST /api/auth/login` — verifies credentials and sets the cookie.
+- `GET /api/auth/me` — checks the session; `POST /api/auth/logout` clears it.
+- User accounts are stored in a separate file (`growup-users.json`) in the same private gist, alongside content (`growup-content.json`).
+- Signed-in members can log out from the footer.
+
 ## Admin Panel (`/admin`) — Dynamic Backend
 
 Open `https://grow-up-five-dun.vercel.app/admin` and sign in with the passcode `growup2026`.
