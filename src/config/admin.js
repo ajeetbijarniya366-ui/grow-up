@@ -1,23 +1,13 @@
 /**
- * Admin access & publishing defaults for this static frontend.
+ * Admin UI config.
  *
- * ⚠️ IMPORTANT: This is client-side only (no server/database). Anyone with
- * the passcode can edit content stored in their own browser. For real
- * protected multi-user content, connect a backend (e.g. Vercel + Postgres /
- * Supabase / Firebase) with proper authentication.
+ * Authentication and content persistence are handled server-side by Vercel
+ * Functions in /api using these environment variables (set in Vercel):
+ *   ADMIN_PASSCODE  - admin login passcode
+ *   SESSION_SECRET  - secret for signing the HttpOnly session cookie
+ *   GITHUB_TOKEN    - server-only GitHub token with gist access
+ *   CONTENT_GIST_ID - secret gist storing live site content
  *
- * Change DEFAULT_PASSCODE before sharing, or set VITE_ADMIN_PASSCODE in
- * Vercel project environment variables.
+ * localStorage is used only as an offline cache/fallback in the browser.
  */
-export const ADMIN_PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || 'growup2026';
-export const STORAGE_KEY = 'growup_admin_content_v1';
-export const SESSION_KEY = 'growup_admin_session_v1';
-export const GITHUB_SETTINGS_KEY = 'growup_admin_github_v1';
-
-/** Default repository used by the one-click "Publish to GitHub" button. */
-export const GITHUB_DEFAULTS = {
-  owner: 'ajeetbijarniya366-ui',
-  repo: 'grow-up',
-  branch: 'main',
-  filePath: 'src/data/admin-content.json',
-};
+export const STORAGE_KEY = 'growup_admin_content_cache_v1';

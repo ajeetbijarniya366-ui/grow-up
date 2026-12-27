@@ -1,14 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { STORAGE_KEY } from '../config/admin.js';
 import { DEFAULT_CONTENT, PUBLISHED_SNAPSHOT } from '../data/defaultContent.js';
-
-export { DEFAULT_CONTENT } from '../data/defaultContent.js';
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-/** Shallow merge for top-level fields, deep merge for the announcement object. */
 function mergeContent(base, override) {
   if (!isPlainObject(override)) return base;
   const merged = { ...base, ...override };
@@ -18,22 +15,17 @@ function mergeContent(base, override) {
   return merged;
 }
 
-function loadContent() {
+function loadCachedContent() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_CONTENT;
     const parsed = JSON.parse(raw);
     if (!isPlainObject(parsed)) return DEFAULT_CONTENT;
-
-    // When fresh content is published to the repo, let the published version win
-    // over stale browser-local edits.
     if (parsed._publishedSnapshot && parsed._publishedSnapshot !== PUBLISHED_SNAPSHOT) {
-      localStorage.removeItem(STORAGE_KEY);
       return DEFAULT_CONTENT;
     }
-
-    const { _publishedSnapshot, ...localOverrides } = parsed;
-    return mergeContent(DEFAULT_CONTENT, localOverrides);
+    const { _publishedSnapshot, ...rest } = parsed;
+    return mergeContent(DEFAULT_CONTENT, rest);
   } catch {
     return DEFAULT_CONTENT;
   }
@@ -42,11 +34,46 @@ function loadContent() {
 const ContentContext = createContext(null);
 
 export function ContentProvider({ children }) {
-  const [content, setContent] = useState(loadContent);
+  const [content, setContent] = useState(loadCachedContent);
+  const [status, setStatus] = useState('loading'); // loading | live | saving | error | local
+  const [backendConfigured, setBackendConfigured] = useState(false);
+  const [lastSaved, setLastSaved] = useState(null);
+  const [revision, setRevision] = useState(0);
+  const contentRef = useRef(content);
+  useEffect(() => {
+    contentRef.current = content;
+  }, [content]);
 
+  // Load the shared live content from the backend on first visit.
+  useEffect(() => {
+    let active = true;
+    fetch('/api/content', { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!active) return;
+        setBackendConfigured(Boolean(data.configured));
+        if (data.ok && isPlainObject(data.content) && Object.keys(data.content).length > 0) {
+          setContent(mergeContent(DEFAULT_CONTENT, data.content));
+          setStatus('live');
+        } else {
+          setStatus('local');
+        }
+      })
+      .catch(() => {
+        if (active) setStatus('local');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Offline browser cache.
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...content, _publishedSnapshot: PUBLISHED_SNAPSHOT }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ ...content, _publishedSnapshot: PUBLISHED_SNAPSHOT })
+      );
     } catch {
       // Ignore storage quota / private mode errors
     }
@@ -54,24 +81,71 @@ export function ContentProvider({ children }) {
 
   const saveContent = useCallback((next) => {
     setContent(next);
+    setRevision((r) => r + 1);
   }, []);
 
   const setField = useCallback((key, value) => {
     setContent((prev) => ({ ...prev, [key]: value }));
+    setRevision((r) => r + 1);
   }, []);
 
   const setNested = useCallback((key, patch) => {
     setContent((prev) => ({ ...prev, [key]: { ...(prev[key] || {}), ...patch } }));
+    setRevision((r) => r + 1);
   }, []);
 
   const resetContent = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY);
     setContent(DEFAULT_CONTENT);
+    setRevision((r) => r + 1);
+  }, []);
+
+  const publishContent = useCallback(async (payload) => {
+    setStatus('saving');
+    try {
+      const response = await fetch('/api/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload ?? contentRef.current),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || `Publish failed (${response.status})`);
+      }
+      setStatus('live');
+      setLastSaved(new Date());
+      setRevision(0);
+      return { ok: true };
+    } catch (error) {
+      setStatus('error');
+      return { ok: false, error: error.message };
+    }
   }, []);
 
   const value = useMemo(
-    () => ({ content, saveContent, setField, setNested, resetContent }),
-    [content, saveContent, setField, setNested, resetContent]
+    () => ({
+      content,
+      status,
+      backendConfigured,
+      lastSaved,
+      revision,
+      saveContent,
+      setField,
+      setNested,
+      resetContent,
+      publishContent,
+    }),
+    [
+      content,
+      status,
+      backendConfigured,
+      lastSaved,
+      revision,
+      saveContent,
+      setField,
+      setNested,
+      resetContent,
+      publishContent,
+    ]
   );
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

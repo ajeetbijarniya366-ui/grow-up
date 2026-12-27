@@ -26,9 +26,21 @@ npm run preview
 2. Update `index.html` meta tags and JSON-LD `sameAs` with your real social/community links.
 3. The contact form validates input client-side and opens a prefilled email via `mailto:` on success. Connect a form backend (e.g. Formspree) if you want submissions stored on a server.
 
-## Admin Panel (`/admin`)
+## Admin Panel (`/admin`) — Dynamic Backend
 
-Open `https://grow-up-five-dun.vercel.app/admin` and sign in with the passcode `growup2026` (change it by setting `VITE_ADMIN_PASSCODE` in Vercel → Settings → Environment Variables, then redeploy).
+Open `https://grow-up-five-dun.vercel.app/admin` and sign in with the passcode `growup2026`.
+
+Authentication and content storage are handled **server-side** by Vercel Functions in `api/`:
+- `POST /api/login` verifies the passcode on the server and sets a signed `HttpOnly` session cookie.
+- `GET /api/session` checks the session.
+- `GET /api/content` returns the live content for all visitors.
+- `PUT /api/content` (authenticated only) saves edits to a private GitHub Gist via `GITHUB_TOKEN`.
+
+Server environment variables (already configured on Vercel):
+- `ADMIN_PASSCODE` — admin login passcode (change in Vercel → Settings → Environment Variables)
+- `SESSION_SECRET` — HMAC secret for session cookies
+- `GITHUB_TOKEN` — server-only GitHub token with `gist` scope
+- `CONTENT_GIST_ID` — ID of the private gist holding live content
 
 From the admin panel you can add, edit, delete and reorder:
 - Learning Modules (with syllabus)
@@ -39,13 +51,9 @@ From the admin panel you can add, edit, delete and reorder:
 - Ticker Strip items
 - Site settings (Telegram URL, contact email, hero subtitle, golden CTA text, announcement bar, risk disclaimer)
 
-Changes save immediately in your browser. To make them live for every visitor:
-1. Open **Publish & Backup** in the admin panel.
-2. Create a fine-grained GitHub token with **Contents: Read and write** for the `grow-up` repo and paste it in the admin panel.
-3. Click **Publish Changes Now** — this updates `src/data/admin-content.json` in GitHub and Vercel automatically redeploys the site.
-4. You can also **Download / Copy / Import JSON** to back up or restore your content.
+Every edit auto-saves to the backend in ~1 second and appears immediately for all visitors — no redeploy needed. **Live Backend & Backup** also offers manual sync, JSON download/copy/import and reset to defaults.
 
-> Note: This is a client-side admin for a static site (no server/database). The passcode only gates the UI in the browser; for private multi-user authentication, connect a backend such as Supabase or Firebase.
+For local backend testing, run `npx vercel dev` with the same env vars in `.env.local`.
 
 ## Structure
 

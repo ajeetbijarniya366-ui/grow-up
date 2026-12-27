@@ -8,6 +8,7 @@ import {
   FileJson,
   LayoutDashboard,
   ListChecks,
+  Loader2,
   Lock,
   LogOut,
   MessageCircleQuestion,
@@ -18,7 +19,6 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
-import { ADMIN_PASSCODE, SESSION_KEY } from '../config/admin.js';
 import { useContent } from '../context/ContentContext.jsx';
 import Logo from '../components/Logo.jsx';
 import CollectionEditor from './CollectionEditor.jsx';
@@ -42,15 +42,28 @@ const TABS = [
 function LoginScreen({ onUnlock }) {
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (passcode.trim() === ADMIN_PASSCODE) {
-      sessionStorage.setItem(SESSION_KEY, 'unlocked');
+    setSubmitting(true);
+    setError('');
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: passcode.trim() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || 'Login failed. Please try again.');
+      }
       onUnlock();
-    } else {
-      setError('Incorrect passcode. Please try again.');
+    } catch (err) {
+      setError(err.message);
       setPasscode('');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -93,14 +106,16 @@ function LoginScreen({ onUnlock }) {
           </div>
           <button
             type="submit"
-            className="btn-sheen w-full rounded-xl bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300 py-3.5 text-sm font-extrabold text-navy-950 transition hover:-translate-y-0.5"
+            disabled={submitting}
+            className="btn-sheen inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300 py-3.5 text-sm font-extrabold text-navy-950 transition hover:-translate-y-0.5 disabled:opacity-60"
           >
-            Unlock Admin Panel
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {submitting ? 'Verifying...' : 'Unlock Admin Panel'}
           </button>
         </form>
 
         <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5 text-xs">
-          <span className="text-slate-500">Set VITE_ADMIN_PASSCODE in Vercel to change it</span>
+          <span className="text-slate-500">Secure server-side login</span>
           <a href="/" className="font-semibold text-gold-300 hover:text-gold-200">
             ← Website
           </a>
@@ -202,9 +217,9 @@ function Overview({ onSelectTab, notify }) {
             <h3 className="font-display text-sm font-bold uppercase tracking-wide">How publishing works</h3>
           </div>
           <ol className="mt-3 space-y-2 text-xs leading-relaxed text-slate-400">
-            <li>1. Edit anything here — changes save instantly in this browser.</li>
-            <li>2. Open <strong className="text-slate-200">Publish &amp; Backup</strong> to publish to GitHub with your token.</li>
-            <li>3. Vercel auto-deploys in ~1 minute and your updates go live for everyone.</li>
+            <li>1. Edit anything here — it auto-saves to the live backend in about 1 second.</li>
+            <li>2. Every visitor to your website sees the updated content immediately.</li>
+            <li>3. No redeploy, no GitHub token, no extra setup needed.</li>
           </ol>
           <button
             type="button"
@@ -220,13 +235,41 @@ function Overview({ onSelectTab, notify }) {
 }
 
 export default function AdminPanel() {
-  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(SESSION_KEY) === 'unlocked');
+  const { status, revision, publishContent } = useContent();
+  const [unlocked, setUnlocked] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [tab, setTab] = useState('overview');
   const [toast, setToast] = useState(null);
 
   const notify = useCallback((message, tone = 'success') => {
     setToast({ message, tone, id: Date.now() });
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/session', { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((data) => {
+        if (active) setUnlocked(Boolean(data.authenticated));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Auto-save every edit to the shared backend.
+  useEffect(() => {
+    if (!unlocked || revision === 0) return undefined;
+    const timer = window.setTimeout(async () => {
+      const result = await publishContent();
+      if (!result.ok) notify(`Not saved to server: ${result.error}`, 'error');
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [unlocked, revision, publishContent, notify]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -238,6 +281,14 @@ export default function AdminPanel() {
     setTab(nextTab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-navy-950 text-slate-400">
+        <Loader2 className="h-6 w-6 animate-spin text-gold-400" />
+      </div>
+    );
+  }
 
   if (!unlocked) return <LoginScreen onUnlock={() => setUnlocked(true)} />;
 
@@ -257,6 +308,25 @@ export default function AdminPanel() {
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <span
+              title="Live sync status"
+              className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold md:inline-flex ${
+                status === 'saving'
+                  ? 'border-gold-400/30 bg-gold-400/10 text-gold-300'
+                  : status === 'error'
+                    ? 'border-rose-400/30 bg-rose-400/10 text-rose-300'
+                    : status === 'live'
+                      ? 'border-mint-400/30 bg-mint-400/10 text-mint-400'
+                      : 'border-white/12 bg-white/[0.04] text-slate-400'
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${
+                status === 'saving' ? 'animate-pulse bg-gold-400' :
+                status === 'error' ? 'bg-rose-400' :
+                status === 'live' ? 'bg-mint-400' : 'bg-slate-500'
+              }`} />
+              {status === 'saving' ? 'Saving...' : status === 'error' ? 'Sync error' : status === 'live' ? 'Live' : 'Local'}
+            </span>
             <a
               href="/"
               target="_blank"
@@ -268,8 +338,8 @@ export default function AdminPanel() {
             </a>
             <button
               type="button"
-              onClick={() => {
-                sessionStorage.removeItem(SESSION_KEY);
+              onClick={async () => {
+                await fetch('/api/logout', { method: 'POST' }).catch(() => {});
                 setUnlocked(false);
               }}
               title="Lock admin panel"
