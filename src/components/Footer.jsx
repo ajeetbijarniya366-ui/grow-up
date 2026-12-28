@@ -59,6 +59,14 @@ export default function Footer({ member, onLogout }) {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="#updates"
+                  className="text-sm font-semibold text-gold-300/90 transition hover:text-gold-200"
+                >
+                  Latest Updates
+                </a>
+              </li>
             </ul>
           </div>
 

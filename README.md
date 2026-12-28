@@ -58,9 +58,10 @@ From the admin panel you can add, edit, delete and reorder:
 - Market Categories
 - FAQs
 - Ticker Strip items
+- Latest Updates & Notes (live learning feed shown on the home page)
 - Site settings (Telegram URL, contact email, hero subtitle, golden CTA text, announcement bar, risk disclaimer)
 
-Every edit auto-saves to the backend in ~1 second and appears immediately for all visitors — no redeploy needed. **Live Backend & Backup** also offers manual sync, JSON download/copy/import and reset to defaults.
+Every edit auto-saves to the backend in ~1 second and appears immediately for all visitors — no redeploy needed. Visitor pages auto-sync with `/api/content` every 20 seconds and on tab focus, so changes show up live without refreshing. The page also shows live learner/module/session counts (`/api/stats`), an IST live pulse with rotating educational notes, personalized welcome for signed-in members, and live countdowns to the next session. **Live Backend & Backup** also offers manual sync, JSON download/copy/import and reset to defaults.
 
 For local backend testing, run `npx vercel dev` with the same env vars in `.env.local`.
 

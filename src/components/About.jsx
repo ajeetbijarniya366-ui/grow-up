@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, useInView } from 'framer-motion';
 import { Compass, Eye, ShieldCheck, Sparkles } from 'lucide-react';
+import { useContent } from '../context/ContentContext.jsx';
 import Button from './ui/Button.jsx';
 import Reveal from './ui/Reveal.jsx';
 
@@ -46,6 +47,8 @@ function AnimatedNumber({ to, suffix = '' }) {
 }
 
 export default function About() {
+  const { content } = useContent();
+
   return (
     <section id="about" className="relative py-20 sm:py-24 lg:py-28">
       <div className="pointer-events-none absolute top-10 right-0 h-96 w-96 animate-drift rounded-full bg-gold-500/[0.05] blur-[120px]" />
@@ -126,7 +129,7 @@ export default function About() {
           <div className="mt-8 grid grid-cols-3 gap-3 border-y border-white/10 py-6">
             <div>
               <p className="font-display text-2xl font-extrabold text-gold-300 sm:text-3xl">
-                <AnimatedNumber to={6} />
+                <AnimatedNumber to={content.modules?.length || 6} />
               </p>
               <p className="mt-1 text-[11px] font-semibold text-slate-400">Core Modules</p>
             </div>

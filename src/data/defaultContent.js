@@ -6,6 +6,7 @@ import {
   LEARNING_OUTCOMES,
   LIVE_SESSIONS,
   MARKET_CATEGORIES,
+  MARKET_UPDATES,
   TICKER_ITEMS,
 } from './content.js';
 
@@ -27,6 +28,7 @@ const BASE_CONTENT = {
   sessions: LIVE_SESSIONS,
   faqs: FAQS,
   ticker: TICKER_ITEMS,
+  updates: MARKET_UPDATES,
 };
 
 export const PUBLISHED = publishedContent && typeof publishedContent === 'object' ? publishedContent : {};

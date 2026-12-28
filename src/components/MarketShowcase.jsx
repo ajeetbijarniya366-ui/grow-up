@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight, CandlestickChart, LineChart, ShieldCheck } from 'lucide-react';
-import { SITE } from '../config/site.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Button from './ui/Button.jsx';
 import Reveal from './ui/Reveal.jsx';
 
@@ -12,6 +12,7 @@ const BADGES = [
 ];
 
 export default function MarketShowcase() {
+  const { content } = useContent();
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -77,7 +78,7 @@ export default function MarketShowcase() {
                 </div>
 
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <Button href={SITE.telegramUrl} external variant="gold" size="md" icon={ArrowUpRight} showIcon>
+                  <Button href={content.telegramUrl} external variant="gold" size="md" icon={ArrowUpRight} showIcon>
                     Join Market Community
                   </Button>
                   <Button href="#learning" variant="subtle" size="md">

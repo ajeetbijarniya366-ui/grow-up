@@ -30,6 +30,28 @@ export function arrayToLines(value) {
 
 export const COLLECTIONS = [
   {
+    key: 'updates',
+    title: 'Latest Updates & Notes',
+    singular: 'Update',
+    description: 'Fresh educational notes and announcements shown on the home page. Appears live as soon as you save.',
+    prefix: 'update',
+    itemTitle: (item) => item.title || 'Untitled update',
+    itemMeta: (item) => [item.tag, item.date].filter(Boolean).join(' · '),
+    create: () => ({
+      id: uid('update'),
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      tag: 'MARKET NOTE',
+      title: '',
+      description: '',
+    }),
+    fields: [
+      { name: 'title', label: 'Title', type: 'text', required: true },
+      { name: 'tag', label: 'Tag', type: 'text', placeholder: 'MARKET NOTE' },
+      { name: 'date', label: 'Date', type: 'text', placeholder: '28 Dec 2026' },
+      { name: 'description', label: 'Short Summary', type: 'textarea', required: true },
+    ],
+  },
+  {
     key: 'modules',
     title: 'Learning Modules',
     singular: 'Module',

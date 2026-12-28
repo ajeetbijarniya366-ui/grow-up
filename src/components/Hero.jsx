@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowDown, GraduationCap, Send, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react';
 import { useContent } from '../context/ContentContext.jsx';
+import useLiveStats from '../hooks/useLiveStats.js';
 import Button from './ui/Button.jsx';
 import MarketChartIllustration from './MarketChartIllustration.jsx';
 
@@ -10,8 +11,9 @@ const HIGHLIGHTS = [
   { icon: ShieldCheck, label: 'Education First' },
 ];
 
-export default function Hero() {
+export default function Hero({ member }) {
   const { content } = useContent();
+  const stats = useLiveStats();
 
   return (
     <section
@@ -34,7 +36,9 @@ export default function Hero() {
             className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-gold-400/30 bg-gold-400/[0.08] px-4 py-2 text-[11px] font-bold tracking-[0.16em] text-gold-300 uppercase"
           >
             <Sparkles className="h-3.5 w-3.5 text-gold-400" />
-            Structured Stock Market Education
+            {member
+              ? `Welcome back, ${member.name?.split(' ')[0] || 'Learner'} 👋`
+              : 'Structured Stock Market Education'}
           </motion.div>
 
           <motion.h1
@@ -81,6 +85,24 @@ export default function Hero() {
             >
               Explore Learning
             </Button>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.32 }}
+            className="mt-5 flex flex-wrap items-center gap-2.5"
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-mint-400/25 bg-mint-400/10 px-3 py-1.5 text-[11px] font-bold text-mint-400">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-mint-400" />
+              {Math.max(1, stats.members)}+ learners
+            </span>
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-bold text-slate-300">
+              {stats.sessions || content.sessions?.length || 0} live sessions
+            </span>
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-bold text-slate-300">
+              {content.updates?.length || 0} fresh notes
+            </span>
           </motion.div>
 
           <motion.div

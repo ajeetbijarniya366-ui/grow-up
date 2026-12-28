@@ -1,12 +1,14 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Send } from 'lucide-react';
-import { SITE } from '../config/site.js';
 import { HOW_IT_WORKS } from '../data/content.js';
+import { useContent } from '../context/ContentContext.jsx';
 import Button from './ui/Button.jsx';
 import Reveal, { Stagger, StaggerItem } from './ui/Reveal.jsx';
 import SectionHeading from './ui/SectionHeading.jsx';
 
 export default function HowItWorks() {
+  const { content } = useContent();
+
   return (
     <section
       id="how-it-works"
@@ -50,7 +52,7 @@ export default function HowItWorks() {
         </Stagger>
 
         <Reveal delay={0.2} className="mt-10 text-center">
-          <Button href={SITE.telegramUrl} external variant="outline" size="md" icon={Send} showIcon>
+          <Button href={content.telegramUrl} external variant="outline" size="md" icon={Send} showIcon>
             Join Telegram to Begin
           </Button>
         </Reveal>

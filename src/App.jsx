@@ -13,6 +13,7 @@ import WhatYouWillLearn from './components/WhatYouWillLearn.jsx';
 import About from './components/About.jsx';
 import LearningModules from './components/LearningModules.jsx';
 import LiveSessions from './components/LiveSessions.jsx';
+import LatestUpdates from './components/LatestUpdates.jsx';
 import HowItWorks from './components/HowItWorks.jsx';
 import TelegramCTA from './components/TelegramCTA.jsx';
 import FAQ from './components/FAQ.jsx';
@@ -34,7 +35,7 @@ function LandingPage({ member, onLogout }) {
       <Navbar />
 
       <main>
-        <Hero />
+        <Hero member={member} />
         <TickerStrip />
         <MarketShowcase />
         <MarketCategories />
@@ -42,6 +43,7 @@ function LandingPage({ member, onLogout }) {
         <About />
         <LearningModules />
         <LiveSessions />
+        <LatestUpdates />
         <HowItWorks />
         <TelegramCTA />
         <FAQ />

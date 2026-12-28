@@ -146,6 +146,33 @@ export const LIVE_SESSIONS = [
   },
 ];
 
+export const MARKET_UPDATES = [
+  {
+    id: 'update-1',
+    date: '28 Dec 2026',
+    tag: 'MARKET NOTE',
+    title: 'Read index structure before the opening bell',
+    description:
+      'A calm checklist for understanding NIFTY and BANK NIFTY levels, trend context and risk first — shared with the learning community.',
+  },
+  {
+    id: 'update-2',
+    date: '22 Dec 2026',
+    tag: 'LEARNING',
+    title: 'Candlestick context: one candle never tells the whole story',
+    description:
+      'Why support, resistance and volume matter more than a single pattern, and how to build a repeatable chart-reading process.',
+  },
+  {
+    id: 'update-3',
+    date: '15 Dec 2026',
+    tag: 'SESSION RECAP',
+    title: 'Discipline, journaling and position sizing',
+    description:
+      'Key takeaways from our live educational session on protecting capital and reviewing your learning journal every week.',
+  },
+];
+
 export const HOW_IT_WORKS = [
   {
     step: '01',

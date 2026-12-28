@@ -44,26 +44,49 @@ export function ContentProvider({ children }) {
     contentRef.current = content;
   }, [content]);
 
-  // Load the shared live content from the backend on first visit.
+  const revisionRef = useRef(revision);
+  useEffect(() => {
+    revisionRef.current = revision;
+  }, [revision]);
+
+  // Load the shared live content from the backend and keep it in sync.
+  // Admin edits are never overwritten while the admin is working (revision > 0).
   useEffect(() => {
     let active = true;
-    fetch('/api/content', { cache: 'no-store' })
-      .then((response) => response.json())
-      .then((data) => {
+
+    const refresh = async (initial = false) => {
+      if (!active) return;
+      if (!initial && (revisionRef.current > 0 || window.location.pathname === '/admin')) return;
+      try {
+        const response = await fetch('/api/content', { cache: 'no-store' });
+        const data = await response.json();
         if (!active) return;
         setBackendConfigured(Boolean(data.configured));
         if (data.ok && isPlainObject(data.content) && Object.keys(data.content).length > 0) {
-          setContent(mergeContent(DEFAULT_CONTENT, data.content));
+          const incoming = mergeContent(DEFAULT_CONTENT, data.content);
+          setContent((prev) =>
+            JSON.stringify(prev) === JSON.stringify(incoming) ? prev : incoming
+          );
           setStatus('live');
-        } else {
+        } else if (initial) {
           setStatus('local');
         }
-      })
-      .catch(() => {
-        if (active) setStatus('local');
-      });
+      } catch {
+        if (initial && active) setStatus('local');
+      }
+    };
+
+    refresh(true);
+    const timer = window.setInterval(() => refresh(false), 20_000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh(false);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
