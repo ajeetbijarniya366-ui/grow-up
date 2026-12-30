@@ -104,12 +104,6 @@ export default function Footer() {
             >
               {content.email}
             </a>
-            <a
-              href="/admin"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-gold-300"
-            >
-              Admin Panel
-            </a>
             <p className="mt-5 text-xs leading-relaxed text-slate-500">
               Educational information only. Trading and investing involve risk.
             </p>

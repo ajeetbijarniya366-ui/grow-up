@@ -44,7 +44,7 @@ export default function LatestUpdates() {
 
         {updates.length === 0 ? (
           <div className="surface-card mt-12 rounded-2xl p-8 text-center text-sm text-slate-400">
-            No updates yet. Add one from the <strong className="text-gold-300">Admin Panel → Latest Updates</strong>.
+            Fresh learning notes will appear here soon.
           </div>
         ) : (
           <Stagger className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3" stagger={0.1}>
