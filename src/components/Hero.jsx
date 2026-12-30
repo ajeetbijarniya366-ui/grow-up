@@ -11,7 +11,7 @@ const HIGHLIGHTS = [
   { icon: ShieldCheck, label: 'Education First' },
 ];
 
-export default function Hero({ member }) {
+export default function Hero() {
   const { content } = useContent();
   const stats = useLiveStats();
 
@@ -36,9 +36,7 @@ export default function Hero({ member }) {
             className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-gold-400/30 bg-gold-400/[0.08] px-4 py-2 text-[11px] font-bold tracking-[0.16em] text-gold-300 uppercase"
           >
             <Sparkles className="h-3.5 w-3.5 text-gold-400" />
-            {member
-              ? `Welcome back, ${member.name?.split(' ')[0] || 'Learner'} 👋`
-              : 'Structured Stock Market Education'}
+            Structured Stock Market Education
           </motion.div>
 
           <motion.h1

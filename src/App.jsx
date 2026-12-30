@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Send } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Send } from 'lucide-react';
 import { ContentProvider, useContent } from './context/ContentContext.jsx';
 import AdminPanel from './admin/AdminPanel.jsx';
-import MemberGate from './components/MemberGate.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import Navbar from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
@@ -26,7 +25,7 @@ function isAdminRoute() {
   return path === '/admin' || window.location.hash === '#admin';
 }
 
-function LandingPage({ member, onLogout }) {
+function LandingPage() {
   const { content } = useContent();
 
   return (
@@ -35,7 +34,7 @@ function LandingPage({ member, onLogout }) {
       <Navbar />
 
       <main>
-        <Hero member={member} />
+        <Hero />
         <TickerStrip />
         <MarketShowcase />
         <MarketCategories />
@@ -51,7 +50,7 @@ function LandingPage({ member, onLogout }) {
         <RiskDisclaimer />
       </main>
 
-      <Footer member={member} onLogout={onLogout} />
+      <Footer />
 
       {/* Mobile quick-action CTA */}
       <a
@@ -70,11 +69,6 @@ function LandingPage({ member, onLogout }) {
 
 function AppShell() {
   const [admin, setAdmin] = useState(isAdminRoute);
-  const [member, setMember] = useState(null);
-  const [checkingAuth, setCheckingAuth] = useState(!isAdminRoute());
-  const [startFresh] = useState(
-    () => new URLSearchParams(window.location.search).has('start')
-  );
 
   useEffect(() => {
     const onRouteChange = () => {
@@ -89,53 +83,8 @@ function AppShell() {
     };
   }, []);
 
-  useEffect(() => {
-    if (admin) return undefined;
-    let active = true;
-
-    const init = async () => {
-      if (startFresh) {
-        await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-        const url = new URL(window.location.href);
-        url.searchParams.delete('start');
-        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-      }
-      try {
-        const response = await fetch('/api/auth/me', { cache: 'no-store' });
-        const data = await response.json();
-        if (active) setMember(!startFresh && data.authenticated ? data.user : null);
-      } catch {
-        if (active) setMember(null);
-      } finally {
-        if (active) setCheckingAuth(false);
-      }
-    };
-
-    init();
-    return () => {
-      active = false;
-    };
-  }, [admin, startFresh]);
-
-  const handleLogout = useCallback(async () => {
-    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-    setMember(null);
-    window.scrollTo({ top: 0 });
-  }, []);
-
   if (admin) return <AdminPanel />;
-
-  if (checkingAuth) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-navy-950">
-        <Loader2 className="h-7 w-7 animate-spin text-gold-400" />
-      </div>
-    );
-  }
-
-  if (!member) return <MemberGate onAuthenticated={setMember} initialMode={startFresh ? 'signup' : 'login'} />;
-
-  return <LandingPage member={member} onLogout={handleLogout} />;
+  return <LandingPage />;
 }
 
 export default function App() {
